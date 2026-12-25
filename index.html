@@ -842,7 +842,7 @@
                 <span>Subject // Operator</span>
               </div>
               <figure>
-                <img src="assets/portrait.jpg" width="914" height="914" alt="Black-and-white studio portrait of Sanjeev Kumar Pandey wearing a suit jacket and glasses, one hand raised to his opposite arm" fetchpriority="high" />
+                <img src="assets/asset-ae29c3eff1.jpg" width="914" height="914" alt="Black-and-white studio portrait of Sanjeev Kumar Pandey wearing a suit jacket and glasses, one hand raised to his opposite arm" fetchpriority="high" />
                 <span class="corner tl" aria-hidden="true"></span>
                 <span class="corner tr" aria-hidden="true"></span>
                 <span class="corner bl" aria-hidden="true"></span>
@@ -879,7 +879,7 @@
             <div class="tele">
               <span class="tk">Experience</span>
               <div class="tv"><span data-count="3.5" data-suffix="+">3.5+</span> <small>yrs</small></div>
-              <div class="tl">on Azure &amp; Databricks · 7 public repositories</div>
+              <div class="tl">on Azure &amp; Databricks · 11 public repositories</div>
             </div>
           </div>
         </div>
@@ -1032,8 +1032,8 @@
 
       <!-- ================= WORK / PROJECT FILTER ================= -->
       <section class="block wrap" id="work">
-        <div class="sec-head"><span class="no">SYS.02</span><h2>Featured work</h2><span class="rule" aria-hidden="true"></span><span class="path">~/projects — 6 modules</span></div>
-        <p class="sec-sub">Six public projects on GitHub, organised by track. Each one is explained end to end below — <strong>the problem, how it works step by step, and the evidence</strong> — with a diagram and a looping animated walkthrough you can pause, so the work reads without opening the repo. <strong>Filter by track</strong> to scan the work the way you hire for it.</p>
+        <div class="sec-head"><span class="no">SYS.02</span><h2>Featured work</h2><span class="rule" aria-hidden="true"></span><span class="path">~/projects — 10 modules</span></div>
+        <p class="sec-sub">Ten public projects on GitHub, organised by track. Each one is explained end to end below — <strong>the problem, how it works step by step, and the evidence</strong> — with a diagram and a looping animated walkthrough you can pause, so the work reads without opening the repo. <strong>Filter by track</strong> to scan the work the way you hire for it.</p>
 
         <div class="filters" role="group" aria-label="Filter projects by track">
           <span class="f-label">Track //</span>
@@ -1042,8 +1042,9 @@
           <button class="chip" type="button" data-filter="streaming" aria-pressed="false">Streaming &amp; Movement</button>
           <button class="chip" type="button" data-filter="rag" aria-pressed="false">RAG &amp; AI</button>
           <button class="chip" type="button" data-filter="performance" aria-pressed="false">Performance</button>
+          <button class="chip" type="button" data-filter="quality" aria-pressed="false">Quality &amp; Trust</button>
         </div>
-        <p class="filter-status" id="filterStatus" aria-live="polite">SHOWING <b>6 / 6</b> PROJECTS · ALL TRACKS</p>
+        <p class="filter-status" id="filterStatus" aria-live="polite">SHOWING <b>10 / 10</b> PROJECTS · ALL TRACKS</p>
 
         <div class="grid" id="projectGrid">
           <article class="card wide reveal" data-track="rag">
@@ -1430,6 +1431,277 @@
               </div>
             </div>
           </article>
+
+          <article class="card wide reveal" data-track="platforms">
+            <div class="chead"><span class="track">Data Platforms</span><span class="cidx">MOD.07</span></div>
+            <div class="pj">
+              <div class="pj-text">
+                <h3><a href="https://github.com/sanjeevpandeydata/cdc-scd2-lakehouse" target="_blank" rel="noopener">CDC + SCD Type 2 Lakehouse</a></h3>
+                <div class="pj-sec">
+                  <span class="pj-k">Problem</span>
+                  <p>A source database only ever holds the <strong>current state</strong> of a record — every update overwrites what was there, so point-in-time questions (“what did this customer’s record look like last quarter?”) become unanswerable. A naive change feed makes it worse: replayed events get applied twice, and late-arriving changes are quietly lost.</p>
+                </div>
+                <div class="pj-sec">
+                  <span class="pj-k">How it works</span>
+                  <ol class="steps">
+                    <li><span class="sn">1</span><span><b>Capture</b> — change events (inserts, updates, deletes) stream out of an operational database, each carrying a <strong>source sequence number</strong>; a synthetic generator produces the stream, duplicates and late arrivals included.</span></li>
+                    <li><span class="sn">2</span><span><b>Bronze</b> — events land as received in <span class="mono">bronze_customer_events</span>, the raw, replayable record of every change.</span></li>
+                    <li><span class="sn">3</span><span><b>Silver</b> — events are deduplicated by source sequence number into <span class="mono">silver_customers</span>, so each change is applied <strong>exactly once</strong>; late data is routed to <span class="mono">silver_quarantine</span> for review — <strong>never silently dropped</strong>.</span></li>
+                    <li><span class="sn">4</span><span><b>Gold</b> — <span class="mono">gold_dim_customer</span> keeps <strong>full history as SCD Type 2</strong>: every version carries <span class="mono">valid_from</span>, <span class="mono">valid_to</span> and <span class="mono">is_current</span>, and the <span class="mono">gold_dim_customer_current</span> view serves just the current rows.</span></li>
+                    <li><span class="sn">5</span><span><b>Reconcile</b> — a <span class="mono">reconciliation_report</span> runs <strong>count and hash checks</strong> across the layers and <strong>fails loudly on any FAIL</strong>.</span></li>
+                  </ol>
+                </div>
+                <div class="result"><span class="r-k">Result / evidence</span>Five notebooks, four ADRs and a 30-row sample CSV — <strong>17 files, 1,557 lines</strong>. Stated plainly: the data is <strong>synthetic</strong> and the notebooks were <strong>syntax-checked only — not run on Databricks, and no production result is claimed</strong>. What the repo demonstrates is the design itself: exactly-once application, no silent drops, and a reconciliation step that can stop the line.</div>
+                <div class="pj-sec decisions">
+                  <span class="pj-k">Key decisions</span>
+                  <p>Exactly-once is achieved by <strong>deduplication on the source sequence number</strong>, not by hoping the feed never replays — replays are assumed, and made harmless. Late or out-of-order data goes to <strong>quarantine for review</strong> rather than being dropped or force-applied, so nothing disappears without a human seeing it. History lives in Gold as <strong>SCD Type 2</strong> with <span class="mono">valid_from</span> / <span class="mono">valid_to</span> / <span class="mono">is_current</span>, and a <strong>current view</strong> sits on top so consumers never hand-roll the history filter. Reconciliation is a <strong>gate, not a log line</strong>: count and hash checks compare the layers, and any FAIL fails the run loudly.</p>
+                </div>
+                <div class="shows"><span class="s-k">What this shows</span>Change-data-capture and dimensional modelling done defensively — <strong>idempotent ingestion, preserved history, and proof checks</strong> that fail loudly instead of passing quietly.</div>
+                <div class="stats">
+                  <div class="stat"><div class="n">17</div><div class="l">files — 1,557 lines of notebooks, docs and decisions</div></div>
+                  <div class="stat"><div class="n">5</div><div class="l">notebooks, from CDC generation to reconciliation</div></div>
+                  <div class="stat"><div class="n">4</div><div class="l">ADRs recording the design decisions and their trade-offs</div></div>
+                </div>
+                <div class="foot">
+                  <div class="tags"><span>Azure Databricks</span><span>PySpark</span><span>Delta Lake</span><span>CDC</span><span>SCD Type 2</span><span>Medallion architecture</span></div>
+                  <a class="repo-link" href="https://github.com/sanjeevpandeydata/cdc-scd2-lakehouse" target="_blank" rel="noopener">View repository <span class="arr">↗</span></a>
+                </div>
+              </div>
+              <div class="pj-media">
+                <figure class="shot">
+                  <svg class="dg" viewBox="0 0 360 276" role="img" aria-label="Diagram of the CDC and SCD Type 2 Lakehouse Medallion flow: change events from a source database land in bronze_customer_events, are deduplicated by sequence number into silver_customers with late data routed to silver_quarantine, become full SCD Type 2 history in gold_dim_customer with a current view, and are watched by a reconciliation report with count and hash checks">
+                    <rect x="30" y="8" width="300" height="42" rx="8" fill="#0c1526" stroke="#2b4066"/>
+                    <text x="180" y="27" text-anchor="middle" font-size="10" font-weight="600" fill="#eaf3ff">SOURCE — OPERATIONAL DATABASE</text>
+                    <text x="180" y="42" text-anchor="middle" font-size="9" fill="#a9bcd6">change events · inserts · updates · deletes</text>
+                    <path d="M180 54v8M174 57l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="66" width="300" height="42" rx="8" fill="#0c1526" stroke="#2fd6f2"/>
+                    <text x="180" y="85" text-anchor="middle" font-size="10" font-weight="600" fill="#eaf3ff">BRONZE — bronze_customer_events</text>
+                    <text x="180" y="100" text-anchor="middle" font-size="9" fill="#a9bcd6">raw events landed as received · replayable</text>
+                    <path d="M180 112v8M174 115l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="124" width="300" height="42" rx="8" fill="#0c1526" stroke="#2fd6f2"/>
+                    <text x="180" y="143" text-anchor="middle" font-size="10" font-weight="600" fill="#eaf3ff">SILVER — silver_customers</text>
+                    <text x="180" y="158" text-anchor="middle" font-size="9" fill="#a9bcd6">dedup by sequence no. · late data → silver_quarantine</text>
+                    <path d="M180 170v8M174 173l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="182" width="300" height="42" rx="8" fill="#0c1526" stroke="#2fd6f2"/>
+                    <text x="180" y="201" text-anchor="middle" font-size="10" font-weight="600" fill="#eaf3ff">GOLD — gold_dim_customer · SCD TYPE 2</text>
+                    <text x="180" y="216" text-anchor="middle" font-size="9" fill="#a9bcd6">valid_from · valid_to · is_current → current view</text>
+                    <path d="M180 228v8M174 231l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="240" width="300" height="28" rx="8" fill="rgba(255,122,26,0.08)" stroke="#ff7a1a"/>
+                    <text x="180" y="258" text-anchor="middle" font-size="9" font-weight="600" fill="#eaf3ff" textLength="284" lengthAdjust="spacingAndGlyphs">RECONCILIATION — COUNT + HASH · FAILS LOUDLY ON FAIL</text>
+                  </svg>
+                  <figcaption><span class="cap-k">Visual</span>The Medallion flow: raw change events in Bronze, a deduplicated current state in Silver with late data quarantined, full SCD Type 2 history in Gold — and a reconciliation report watching every layer.</figcaption>
+                </figure>
+                <figure class="anim" data-anim>
+                  <div class="anim-head"><span class="anim-tag">Animated GIF</span><button class="anim-btn" type="button" aria-pressed="false">Pause</button></div>
+                  <img class="anim-gif" src="assets/cdc-scd2.gif" data-gif="assets/cdc-scd2.gif" data-poster="assets/cdc-scd2-poster.png" width="640" height="360" loading="lazy" alt="Animated GIF of the CDC + SCD Type 2 Lakehouse flow in five steps: CDC stream of OLTP changes, Bronze raw events, Silver deduplicated by sequence number, Gold SCD2 full history, and Reconcile with count and hash checks, each step lighting in turn" />
+                  <figcaption>Animated GIF: change events travel the Medallion layers — CDC stream, Bronze raw events, Silver deduplicated by sequence number, Gold SCD Type 2 history, and a reconciliation step with count and hash checks.</figcaption>
+                </figure>
+              </div>
+            </div>
+          </article>
+
+          <article class="card wide reveal" data-track="quality">
+            <div class="chead"><span class="track">Quality &amp; Trust</span><span class="cidx">MOD.08</span></div>
+            <div class="pj">
+              <div class="pj-text">
+                <h3><a href="https://github.com/sanjeevpandeydata/data-quality-observability" target="_blank" rel="noopener">Data Quality &amp; Observability Framework</a></h3>
+                <div class="pj-sec">
+                  <span class="pj-k">Problem</span>
+                  <p>In most pipelines, data quality checks are <strong>ad-hoc assertions scattered inside individual jobs</strong> — if they exist at all. They differ from pipeline to pipeline, nobody trends them, and when one fails the bad rows often flow downstream anyway. Quality becomes a hope, not a gate.</p>
+                </div>
+                <div class="pj-sec">
+                  <span class="pj-k">How it works</span>
+                  <ol class="steps">
+                    <li><span class="sn">1</span><span><b>Configure</b> — every check is a rule in <span class="mono">config/rules.json</span>, not code buried in a notebook: <strong>12 rules across 9 types</strong> — NOT_NULL, UNIQUE, RANGE, ALLOWED_VALUES, REFERENTIAL, FRESHNESS, SCHEMA, ROW_COUNT_MIN and EXPRESSION.</span></li>
+                    <li><span class="sn">2</span><span><b>Contract</b> — <strong>versioned data contracts</strong> pin down what each table promises, so a rule failure and a deliberate contract change are never confused.</span></li>
+                    <li><span class="sn">3</span><span><b>Gate</b> — the rule engine runs the checks and the quality gates are <strong>fail-closed</strong>: a <strong>BLOCKING</strong> failure stops promotion to Silver.</span></li>
+                    <li><span class="sn">4</span><span><b>Quarantine</b> — rows that fail are written to <span class="mono">dq_quarantine</span> with the rule they broke, kept for review instead of flowing downstream or vanishing.</span></li>
+                    <li><span class="sn">5</span><span><b>Observe</b> — <strong>z-score anomaly detection</strong> flags metrics more than <strong>3 standard deviations</strong> from normal, and the scorecard records <strong>one row per rule per run</strong>, so quality is a trend, not an incident.</span></li>
+                  </ol>
+                </div>
+                <div class="result"><span class="r-k">Result / evidence</span>Six notebooks, two versioned contracts and the rules config — <strong>23 files, 1,450 lines</strong>. Stated plainly: the data is <strong>synthetic, with faults deliberately injected</strong> so the rules have something to catch, and the notebooks were <strong>syntax-checked only — not run on Databricks, and no production result is claimed</strong>.</div>
+                <div class="pj-sec decisions">
+                  <span class="pj-k">Key decisions</span>
+                  <p>The framework is <strong>config-driven</strong> — adding a check means adding a rule to <span class="mono">rules.json</span>, not editing a pipeline — so the same engine serves every table. Gates are <strong>fail-closed by design</strong>: a BLOCKING failure stops promotion to Silver rather than logging a warning and continuing, because a gate that can be ignored is not a gate. Failed rows go to <span class="mono">dq_quarantine</span> <strong>instead of being deleted</strong>, so every rejection stays inspectable. The scorecard’s grain — <strong>one row per rule per run</strong> — is what makes quality trendable over time, and anomaly detection uses a plain, explainable threshold: a z-score beyond <strong>3 standard deviations</strong>.</p>
+                </div>
+                <div class="shows"><span class="s-k">What this shows</span>Data quality treated as a <strong>platform capability</strong> — reusable across pipelines, enforced by gates, and measured on every run.</div>
+                <div class="stats">
+                  <div class="stat"><div class="n">12</div><div class="l">rules across 9 rule types, all in one config file</div></div>
+                  <div class="stat"><div class="n">23</div><div class="l">files — 1,450 lines of notebooks, contracts and docs</div></div>
+                  <div class="stat"><div class="n">6</div><div class="l">notebooks, from rule engine to scorecard and alerts</div></div>
+                </div>
+                <div class="foot">
+                  <div class="tags"><span>Azure Databricks</span><span>PySpark</span><span>Delta Lake</span><span>Config-driven rules</span><span>Data contracts</span><span>Anomaly detection</span></div>
+                  <a class="repo-link" href="https://github.com/sanjeevpandeydata/data-quality-observability" target="_blank" rel="noopener">View repository <span class="arr">↗</span></a>
+                </div>
+              </div>
+              <div class="pj-media">
+                <figure class="shot">
+                  <svg class="dg" viewBox="0 0 360 220" role="img" aria-label="Diagram of the Data Quality and Observability Framework: the rules config and versioned data contracts feed a rule engine running 12 rules across 9 types; passing data is promoted to Silver, a blocking failure sends rows to dq_quarantine, and a scorecard records one row per rule per run with z-score anomaly detection">
+                    <rect x="30" y="8" width="300" height="30" rx="8" fill="#0c1526" stroke="#2b4066"/>
+                    <text x="180" y="27" text-anchor="middle" font-size="9.5" font-weight="600" fill="#eaf3ff" textLength="284" lengthAdjust="spacingAndGlyphs">CONFIG — rules.json · VERSIONED DATA CONTRACTS</text>
+                    <path d="M180 42v8M174 45l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="54" width="300" height="46" rx="8" fill="#0c1526" stroke="#2fd6f2"/>
+                    <text x="180" y="73" text-anchor="middle" font-size="10" font-weight="600" fill="#eaf3ff">RULE ENGINE — 12 RULES · 9 TYPES</text>
+                    <text x="180" y="88" text-anchor="middle" font-size="8.5" fill="#a9bcd6">NOT_NULL · UNIQUE · RANGE · REFERENTIAL · FRESHNESS · SCHEMA</text>
+                    <text x="180" y="99" text-anchor="middle" font-size="8.5" fill="#a9bcd6">ROW_COUNT_MIN · ALLOWED_VALUES · EXPRESSION</text>
+                    <path d="M102 104v8M96 107l6 7 6-7M258 104v8M252 107l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="116" width="144" height="46" rx="8" fill="#0c1526" stroke="#2fd6f2"/>
+                    <text x="102" y="135" text-anchor="middle" font-size="9.5" font-weight="600" fill="#eaf3ff">PASS</text>
+                    <text x="102" y="150" text-anchor="middle" font-size="8.5" fill="#a9bcd6">promote to Silver</text>
+                    <rect x="186" y="116" width="144" height="46" rx="8" fill="rgba(255,122,26,0.08)" stroke="#ff7a1a"/>
+                    <text x="258" y="135" text-anchor="middle" font-size="9.5" font-weight="600" fill="#eaf3ff">BLOCKING FAIL</text>
+                    <text x="258" y="150" text-anchor="middle" font-size="8.5" fill="#a9bcd6">rows → dq_quarantine</text>
+                    <path d="M102 166v8M96 169l6 7 6-7M258 166v8M252 169l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="182" width="300" height="30" rx="8" fill="#0c1526" stroke="#2b4066"/>
+                    <text x="180" y="201" text-anchor="middle" font-size="9" font-weight="600" fill="#eaf3ff" textLength="284" lengthAdjust="spacingAndGlyphs">SCORECARD — ONE ROW PER RULE PER RUN · Z-SCORE &gt; 3σ</text>
+                  </svg>
+                  <figcaption><span class="cap-k">Visual</span>One config drives everything: the rule engine checks incoming data, a fail-closed gate promotes only passing data to Silver, failures land in dq_quarantine, and every run lands on the scorecard.</figcaption>
+                </figure>
+                <figure class="anim" data-anim>
+                  <div class="anim-head"><span class="anim-tag">Animated GIF</span><button class="anim-btn" type="button" aria-pressed="false">Pause</button></div>
+                  <img class="anim-gif" src="assets/data-quality.gif" data-gif="assets/data-quality.gif" data-poster="assets/data-quality-poster.png" width="640" height="360" loading="lazy" alt="Animated GIF of the Data Quality and Observability Framework in five steps: Rules with 12 rules across 9 types, a fail-closed Gate, Quarantine for failed rows, Anomaly detection at a z-score beyond 3 standard deviations, and a Scorecard with one row per rule per run, each step lighting in turn" />
+                  <figcaption>Animated GIF: 12 configured rules run through a fail-closed gate — passing data is promoted, failed rows are quarantined, anomalies beyond 3σ are flagged, and the scorecard records one row per rule per run.</figcaption>
+                </figure>
+              </div>
+            </div>
+          </article>
+          <article class="card wide reveal" data-track="platforms">
+            <div class="chead"><span class="track">Data Platforms</span><span class="cidx">MOD.09</span></div>
+            <div class="pj">
+              <div class="pj-text">
+                <h3><a href="https://github.com/sanjeevpandeydata/metadata-driven-ingestion" target="_blank" rel="noopener">Metadata-Driven Ingestion Framework</a></h3>
+                <div class="pj-sec">
+                  <span class="pj-k">Problem</span>
+                  <p>Onboarding a new source usually means <strong>a new notebook, a new schedule and a new set of edge cases</strong> — full versus incremental loads, schema changes, restart behaviour — re-decided every time. The tenth source costs as much as the first, and no two pipelines fail in quite the same way.</p>
+                </div>
+                <div class="pj-sec">
+                  <span class="pj-k">How it works</span>
+                  <ol class="steps">
+                    <li><span class="sn">1</span><span><b>Register</b> — each source is one entry in <span class="mono">config/sources.json</span>: <strong>4 sources</strong> covering CSV, JSON, a JDBC table and a REST payload, each declaring its load mode and schema policy. A new source is configuration, not new code.</span></li>
+                    <li><span class="sn">2</span><span><b>Ingest</b> — one config-driven engine reads the registry and runs every source the same way: <strong>FULL</strong> loads where the source is small, <strong>INCREMENTAL</strong> loads driven by a watermark column where it is not.</span></li>
+                    <li><span class="sn">3</span><span><b>Guard the schema</b> — each source carries a <strong>STRICT or EVOLVE</strong> policy recorded in a <span class="mono">schema_registry</span>; new columns may evolve where allowed, but <strong>dropped columns and type changes block under both policies</strong>.</span></li>
+                    <li><span class="sn">4</span><span><b>Load safely</b> — data is <strong>written before the watermark advances</strong>, and a primary-key <strong>MERGE</strong> absorbs replays, so a restart re-reads safely instead of duplicating or skipping rows. One source failing does not stop the others — but the run still <strong>raises at the end</strong>, so the failure is never silent.</span></li>
+                    <li><span class="sn">5</span><span><b>Audit</b> — Delta control tables (<span class="mono">ingestion_config</span>, <span class="mono">ingestion_run_log</span>, <span class="mono">ingestion_watermark</span>) record every run, and an audit reconciliation step checks what landed against what was expected.</span></li>
+                  </ol>
+                </div>
+                <div class="result"><span class="r-k">Result / evidence</span>Five notebooks, the source registry and four ADRs — <strong>20 files, 1,944 lines</strong>. Stated plainly: the data is <strong>synthetic</strong>, the JDBC and REST sources are <strong>simulated from staged data</strong>, and the notebooks were <strong>syntax-checked only — not run on Databricks, and no production result is claimed</strong>.</div>
+                <div class="pj-sec decisions">
+                  <span class="pj-k">Key decisions</span>
+                  <p>The core decision is <strong>config over code</strong>: load mode, watermark column and schema policy live in the registry, so onboarding is a reviewed config change rather than a new pipeline. Ordering is deliberate — <strong>write the data first, advance the watermark second</strong> — and the primary-key MERGE makes the resulting replays harmless, which is what makes restart safe. Schema policy is <strong>per source</strong>, because a reference file and an evolving API payload should not be held to the same rule, while dropped columns and type changes stay blocking everywhere. Control state lives in <strong>Delta tables</strong>, so config, run history and watermarks are queryable data, not notebook variables.</p>
+                </div>
+                <div class="shows"><span class="s-k">What this shows</span>Platform thinking applied to ingestion — <strong>one engine, many sources</strong>, with restart safety and an audit trail designed in rather than bolted on.</div>
+                <div class="stats">
+                  <div class="stat"><div class="n">4</div><div class="l">sources in one registry — CSV, JSON, JDBC table, REST payload</div></div>
+                  <div class="stat"><div class="n">20</div><div class="l">files — 1,944 lines of notebooks, config and decisions</div></div>
+                  <div class="stat"><div class="n">5</div><div class="l">notebooks, from source generation to audit reconciliation</div></div>
+                </div>
+                <div class="foot">
+                  <div class="tags"><span>Azure Databricks</span><span>PySpark</span><span>Delta Lake</span><span>Config-driven ingestion</span><span>Watermarks</span><span>Schema drift</span></div>
+                  <a class="repo-link" href="https://github.com/sanjeevpandeydata/metadata-driven-ingestion" target="_blank" rel="noopener">View repository <span class="arr">↗</span></a>
+                </div>
+              </div>
+              <div class="pj-media">
+                <figure class="shot">
+                  <svg class="dg" viewBox="0 0 360 276" role="img" aria-label="Diagram of the Metadata-Driven Ingestion Framework: four sources registered in sources.json feed one config-driven ingestion engine; a per-source STRICT or EVOLVE schema policy guards the load, data is written with a primary-key MERGE before the watermark advances, and Delta control tables record config, run log and watermarks for audit reconciliation">
+                    <rect x="30" y="8" width="300" height="42" rx="8" fill="#0c1526" stroke="#2b4066"/>
+                    <text x="180" y="27" text-anchor="middle" font-size="10" font-weight="600" fill="#eaf3ff">REGISTRY — config/sources.json</text>
+                    <text x="180" y="42" text-anchor="middle" font-size="9" fill="#a9bcd6">4 sources · CSV · JSON · JDBC table · REST payload</text>
+                    <path d="M180 54v8M174 57l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="66" width="300" height="42" rx="8" fill="#0c1526" stroke="#2fd6f2"/>
+                    <text x="180" y="85" text-anchor="middle" font-size="10" font-weight="600" fill="#eaf3ff">ENGINE — ONE CONFIG-DRIVEN LOADER</text>
+                    <text x="180" y="100" text-anchor="middle" font-size="9" fill="#a9bcd6">FULL or INCREMENTAL · watermark column per source</text>
+                    <path d="M180 112v8M174 115l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="124" width="300" height="42" rx="8" fill="#0c1526" stroke="#2fd6f2"/>
+                    <text x="180" y="143" text-anchor="middle" font-size="10" font-weight="600" fill="#eaf3ff">SCHEMA — STRICT · EVOLVE</text>
+                    <text x="180" y="158" text-anchor="middle" font-size="9" fill="#a9bcd6">dropped columns + type changes block under both</text>
+                    <path d="M180 170v8M174 173l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="182" width="300" height="42" rx="8" fill="#0c1526" stroke="#2fd6f2"/>
+                    <text x="180" y="201" text-anchor="middle" font-size="10" font-weight="600" fill="#eaf3ff">LOAD — MERGE, THEN WATERMARK</text>
+                    <text x="180" y="216" text-anchor="middle" font-size="9" fill="#a9bcd6">write first · primary-key MERGE absorbs replays</text>
+                    <path d="M180 228v8M174 231l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="240" width="300" height="28" rx="8" fill="rgba(255,122,26,0.08)" stroke="#ff7a1a"/>
+                    <text x="180" y="258" text-anchor="middle" font-size="9" font-weight="600" fill="#eaf3ff" textLength="284" lengthAdjust="spacingAndGlyphs">AUDIT — RUN LOG · WATERMARKS · RECONCILIATION</text>
+                  </svg>
+                  <figcaption><span class="cap-k">Visual</span>One registry drives one engine: sources declare their load mode and schema policy, data is written before the watermark moves, and Delta control tables keep the audit trail.</figcaption>
+                </figure>
+                <figure class="anim" data-anim>
+                  <div class="anim-head"><span class="anim-tag">Animated GIF</span><button class="anim-btn" type="button" aria-pressed="false">Pause</button></div>
+                  <img class="anim-gif" src="assets/asset-97fe798583.gif" data-gif="assets/asset-97fe798583.gif" data-poster="assets/asset-287e5afc66.png" width="640" height="360" loading="lazy" alt="Animated GIF of the Metadata-Driven Ingestion Framework in five steps: Register four sources in sources.json, a config-driven Engine, STRICT and EVOLVE Schema policies, Load with MERGE and watermark, and Audit with run log and reconciliation, each step lighting in turn" />
+                  <figcaption>Animated GIF: a source is registered once in config, then flows through the same engine every time — schema policy checked, data written before the watermark advances, and every run audited.</figcaption>
+                </figure>
+              </div>
+            </div>
+          </article>
+
+          <article class="card wide reveal" data-track="quality">
+            <div class="chead"><span class="track">Quality &amp; Trust</span><span class="cidx">MOD.10</span></div>
+            <div class="pj">
+              <div class="pj-text">
+                <h3><a href="https://github.com/sanjeevpandeydata/databricks-finops-governance" target="_blank" rel="noopener">Databricks FinOps &amp; Performance Governance</a></h3>
+                <div class="pj-sec">
+                  <span class="pj-k">Problem</span>
+                  <p>Databricks cost arrives as <strong>one monthly number</strong>, long after the jobs that caused it have run. Idle clusters, missing auto-termination and skewed joins quietly burn DBUs, nobody can say which team or job spent what, and optimisation advice is usually opinion without evidence attached.</p>
+                </div>
+                <div class="pj-sec">
+                  <span class="pj-k">How it works</span>
+                  <ol class="steps">
+                    <li><span class="sn">1</span><span><b>Attribute</b> — daily DBU usage and estimated cost are attributed <strong>per team and per job</strong> from Databricks system tables, with <strong>unattributed usage surfaced</strong> rather than spread invisibly across everyone else.</span></li>
+                    <li><span class="sn">2</span><span><b>Budget</b> — each team’s spend is checked against its budget: <strong>OK, WARN at 80%, CRITICAL at 100%</strong>, with spend spikes flagged at <strong>|z| &gt; 3</strong> behind a minimum-history guard so new teams do not false-alarm.</span></li>
+                    <li><span class="sn">3</span><span><b>Diagnose</b> — performance signals — <strong>skew, shuffle, spill and GC pressure</strong> — are mapped to named findings, each carrying the evidence that produced it.</span></li>
+                    <li><span class="sn">4</span><span><b>Detect waste</b> — <strong>6 config-driven rules</strong> look for idle clusters, missing auto-termination and similar waste; overlapping findings are flagged as overlapping, so their estimated savings are <strong>never summed twice</strong>.</span></li>
+                    <li><span class="sn">5</span><span><b>Recommend &amp; govern</b> — findings become recommendations with evidence, cluster <strong>policies are kept as code</strong> — shipped as definitions to stage and apply, <strong>never auto-applied</strong> — and a governance report pulls it together.</span></li>
+                  </ol>
+                </div>
+                <div class="result"><span class="r-k">Result / evidence</span>Six notebooks, three config files and four ADRs — <strong>23 files, 1,691 lines</strong>. Stated plainly: the usage data is <strong>synthetic, with waste deliberately planted</strong> so the rules have something to find, and the notebooks were <strong>syntax-checked only — not run on Databricks, and no production result is claimed</strong>. The DBU price is a labelled assumption, and every saving is an <strong>estimate to verify, never a measured saving</strong>.</div>
+                <div class="pj-sec decisions">
+                  <span class="pj-k">Key decisions</span>
+                  <p><strong>System tables are the source</strong>, so attribution rests on the platform’s own usage record rather than estimates from job logs. Detection is <strong>rules before ML</strong> — six explainable rules a team can argue with line by line, instead of a model whose verdicts nobody can inspect. <strong>Estimates are not promises</strong>: the DBU price is a stated assumption and overlapping findings are explicitly not summed, because double-counted savings destroy trust in the whole exercise. Policies ship as <strong>code to stage and apply</strong>, never auto-applied — governance that changes clusters without a human decision would not survive its first incident.</p>
+                </div>
+                <div class="shows"><span class="s-k">What this shows</span>Optimisation treated as <strong>governance, not heroics</strong> — cost made attributable, waste made visible with evidence, and savings stated honestly as estimates.</div>
+                <div class="stats">
+                  <div class="stat"><div class="n">6</div><div class="l">waste-detection rules, all in config — no code change to tune them</div></div>
+                  <div class="stat"><div class="n">23</div><div class="l">files — 1,691 lines of notebooks, config and decisions</div></div>
+                  <div class="stat"><div class="n">6</div><div class="l">notebooks, from usage generation to the governance report</div></div>
+                </div>
+                <div class="foot">
+                  <div class="tags"><span>Azure Databricks</span><span>PySpark</span><span>System tables</span><span>Cost attribution</span><span>Budget alerts</span><span>Policies as code</span></div>
+                  <a class="repo-link" href="https://github.com/sanjeevpandeydata/databricks-finops-governance" target="_blank" rel="noopener">View repository <span class="arr">↗</span></a>
+                </div>
+              </div>
+              <div class="pj-media">
+                <figure class="shot">
+                  <svg class="dg" viewBox="0 0 360 276" role="img" aria-label="Diagram of Databricks FinOps and Performance Governance: usage from system tables is attributed per team and job with unattributed usage surfaced, budgets report OK, WARN at 80 percent and CRITICAL at 100 percent, performance diagnostics name skew, shuffle, spill and GC findings, six config rules detect waste without double-counting overlaps, and recommendations with cluster policies as code feed a governance report">
+                    <rect x="30" y="8" width="300" height="42" rx="8" fill="#0c1526" stroke="#2b4066"/>
+                    <text x="180" y="27" text-anchor="middle" font-size="10" font-weight="600" fill="#eaf3ff">ATTRIBUTE — SYSTEM TABLES</text>
+                    <text x="180" y="42" text-anchor="middle" font-size="9" fill="#a9bcd6">daily DBU + estimated cost · per team · per job</text>
+                    <path d="M180 54v8M174 57l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="66" width="300" height="42" rx="8" fill="#0c1526" stroke="#2fd6f2"/>
+                    <text x="180" y="85" text-anchor="middle" font-size="10" font-weight="600" fill="#eaf3ff">BUDGETS — OK · WARN 80% · CRITICAL 100%</text>
+                    <text x="180" y="100" text-anchor="middle" font-size="9" fill="#a9bcd6">spend spikes flagged at |z| &gt; 3 · history guard</text>
+                    <path d="M180 112v8M174 115l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="124" width="300" height="42" rx="8" fill="#0c1526" stroke="#2fd6f2"/>
+                    <text x="180" y="143" text-anchor="middle" font-size="10" font-weight="600" fill="#eaf3ff">DIAGNOSE — SKEW · SHUFFLE · SPILL · GC</text>
+                    <text x="180" y="158" text-anchor="middle" font-size="9" fill="#a9bcd6">named findings, each with its evidence</text>
+                    <path d="M180 170v8M174 173l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="182" width="300" height="42" rx="8" fill="#0c1526" stroke="#2fd6f2"/>
+                    <text x="180" y="201" text-anchor="middle" font-size="10" font-weight="600" fill="#eaf3ff">WASTE — 6 CONFIG RULES</text>
+                    <text x="180" y="216" text-anchor="middle" font-size="9" fill="#a9bcd6">overlapping findings never summed twice</text>
+                    <path d="M180 228v8M174 231l6 7 6-7" stroke="#a9bcd6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="30" y="240" width="300" height="28" rx="8" fill="rgba(255,122,26,0.08)" stroke="#ff7a1a"/>
+                    <text x="180" y="258" text-anchor="middle" font-size="9" font-weight="600" fill="#eaf3ff" textLength="284" lengthAdjust="spacingAndGlyphs">RECOMMEND — ESTIMATES TO VERIFY · POLICIES AS CODE</text>
+                  </svg>
+                  <figcaption><span class="cap-k">Visual</span>Usage is attributed before it is judged: budgets and spike checks watch the spend, diagnostics and waste rules name the problems with evidence, and recommendations stay estimates until verified.</figcaption>
+                </figure>
+                <figure class="anim" data-anim>
+                  <div class="anim-head"><span class="anim-tag">Animated GIF</span><button class="anim-btn" type="button" aria-pressed="false">Pause</button></div>
+                  <img class="anim-gif" src="assets/asset-c5c1358c96.gif" data-gif="assets/asset-c5c1358c96.gif" data-poster="assets/asset-9827d9548f.png" width="640" height="360" loading="lazy" alt="Animated GIF of Databricks FinOps and Performance Governance in five steps: Attribute cost per team and job, Budgets warning at 80 percent and critical at 100 percent, Diagnose skew, shuffle and spill, Waste detection with six config rules, and Recommend with evidence first, each step lighting in turn" />
+                  <figcaption>Animated GIF: cost is attributed per team and job, budgets warn at 80% and turn critical at 100%, diagnostics and six waste rules name the problems, and every recommendation carries its evidence.</figcaption>
+                </figure>
+              </div>
+            </div>
+          </article>
+
         </div>
 
         <div class="howwork reveal">
@@ -1682,7 +1954,7 @@
             <span class="c-a">↗</span>
           </a>
         </div>
-        <p class="contact-note">All seven public repositories — including the six featured above — are on the GitHub profile, each with architecture notes and the reasoning behind the design choices.</p>
+        <p class="contact-note">All eleven public repositories — including the ten featured above — are on the GitHub profile, each with architecture notes and the reasoning behind the design choices.</p>
       </section>
     </main>
 
@@ -1784,7 +2056,8 @@
           platforms: "DATA PLATFORMS",
           streaming: "STREAMING & MOVEMENT",
           rag: "RAG & AI",
-          performance: "PERFORMANCE"
+          performance: "PERFORMANCE",
+          quality: "QUALITY & TRUST"
         };
         if (chips.length && cards.length) {
           chips.forEach(function (chip) {
